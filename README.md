@@ -1,6 +1,6 @@
 # JellyGuard for Jellyfin
 
-JellyGuard targets Jellyfin 12.4 on .NET 10. J1Ã¢â‚¬â€œJ7 provide the approved Linux implementation.
+JellyGuard targets Jellyfin 12.4 on .NET 10. provide the approved Linux implementation.
 The separate protocol library handles the v1 control pipes for the published
 Go helper. It checks the protocol, platform and required capabilities before
 accepting configuration requests. Requests take UTF-8 JSON bytes so oversized
