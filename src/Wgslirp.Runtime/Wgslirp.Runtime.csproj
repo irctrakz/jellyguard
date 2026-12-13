@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="../../packaging/helper-release.json" LogicalName="Wgslirp.Runtime.helper-release.json" />
+    <ProjectReference Include="../Wgslirp.Protocol/Wgslirp.Protocol.csproj" />
+    <InternalsVisibleTo Include="Wgslirp.Protocol.Checks" />
+  </ItemGroup>
+</Project>
+

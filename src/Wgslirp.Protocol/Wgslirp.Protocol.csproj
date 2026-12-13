@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="JsonSchema.Net" Version="[9.7.0]" />
+    <EmbeddedResource Include="../../fixtures/v1/message.schema.json" LogicalName="Wgslirp.Protocol.v1.schema.json" />
+  </ItemGroup>
+</Project>

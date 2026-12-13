@@ -1,0 +1,19 @@
+{
+  "guid": "fec1d8f0-1ce8-4226-9759-1af239a3c586",
+  "name": "JellyGuard",
+  "overview": "Private Jellyfin access through WireGuard",
+  "description": "Private access to Jellyfin through WireGuard.",
+  "owner": "irctrakz",
+  "category": "General",
+  "targetAbi": "12.4.0.0",
+  "artifacts": [
+    "Jellyfin.Plugin.Wgslirp.dll",
+    "Jellyfin.Plugin.Wgslirp.deps.json",
+    "Wgslirp.Runtime.dll",
+    "Wgslirp.Protocol.dll",
+    "JsonSchema.Net.dll",
+    "JsonPointer.Net.dll",
+    "Json.More.dll",
+    "Humanizer.dll"
+  ]
+}

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>JellyGuard</title></head>
+<body>
+<div id="wgslirpPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+ <style>
+  #wgslirpPage .wg-content{width:100%;max-width:70rem;min-width:0;margin-inline:auto;padding:1.5rem clamp(1rem,3vw,2.5rem) 3rem;box-sizing:border-box}
+  #wgslirpPage h1{margin:0 0 .5rem;font-size:1.9rem} #wgslirpPage h2{margin:0 0 .6rem;font-size:1.3rem} #wgslirpPage h3{font-size:1.05rem}
+  #wgslirpPage p{line-height:1.55;margin:.6rem 0 1rem} #wgslirpPage .wg-muted{opacity:.75;font-size:.95em}
+  #wgslirpPage .wg-panel{border:1px solid rgba(128,128,128,.27);border-radius:.65rem;padding:1.4rem;margin:1.3rem 0;background:rgba(128,128,128,.035);min-width:0}
+  #wgslirpPage .wg-actions{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;margin:1rem 0 0}
+  #wgslirpPage .wg-actions .emby-button{margin:0} #wgslirpPage .wg-actions .emby-button span{white-space:normal}
+  #wgslirpPage .wg-state-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.2rem 0}
+  #wgslirpPage .wg-state-grid dt{font-size:.85rem;opacity:.7;margin-bottom:.35rem} #wgslirpPage .wg-state-grid dd{margin:0;font-weight:600;text-transform:capitalize}
+  #wgslirpPage .wg-form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1.75rem;margin:1.4rem 0}
+  #wgslirpPage fieldset{border:0;padding:0;margin:0;min-width:0}
+  #wgslirpPage .wg-group-heading{font-size:1.05rem;font-weight:600;padding:0;margin:0 0 1rem}
+  #wgslirpPage .wg-paired-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem 2rem}
+  #wgslirpPage .wg-paired-group{
+   min-width:0;padding:1rem clamp(.75rem,1.35vw,1.15rem);
+   border:1px solid rgba(128,128,128,.28);border-radius:.5rem;background:rgba(128,128,128,.05)
+  }
+  @supports (grid-template-rows:subgrid){
+   @media (width > 700px){
+    /* Paired groups share their heading and field rows, including wrapped labels and help. */
+    #wgslirpPage .wg-paired-groups{row-gap:0}
+    #wgslirpPage .wg-paired-group{display:grid;grid-template-rows:subgrid}
+    #wgslirpPage .wg-endpoint-group{grid-row:span 7}
+    #wgslirpPage .wg-identity-group{grid-row:span 6}
+    #wgslirpPage .wg-paired-group .wg-fields{grid-row:span 2;grid-template-rows:subgrid}
+    #wgslirpPage .wg-paired-group .wg-fields-with-help{grid-row:span 3}
+    #wgslirpPage .wg-paired-group .wg-fields > .inputContainer{display:grid;grid-row:1/-1;grid-template-rows:subgrid}
+    #wgslirpPage .wg-paired-group .wg-fields .inputLabel{grid-area:1/1;align-self:end}
+    #wgslirpPage .wg-paired-group .wg-fields .emby-input{grid-area:2/1;align-self:start}
+    #wgslirpPage .wg-paired-group .wg-fields .fieldDescription{grid-area:3/1}
+   }
+  }
+  #wgslirpPage .wg-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem} #wgslirpPage .wg-wide{grid-column:1/-1}
+  #wgslirpPage .inputContainer{min-width:0;margin-bottom:1.3rem} #wgslirpPage .emby-input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+  #wgslirpPage .fieldDescription,#wgslirpPage .wg-endpoint-note{font-size:.875em;opacity:.8;line-height:1.5;margin-top:.45rem}
+  #wgslirpPage .wg-inline-action{border:0;padding:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+  #wgslirpPage .wg-fields>.wg-port-field{display:grid;grid-template-columns:minmax(0,max-content) auto minmax(0,1fr)}
+  #wgslirpPage .wg-fields .wg-port-field .inputLabel{grid-area:1/1;align-self:end;white-space:normal}
+  #wgslirpPage .wg-fields .wg-port-field .emby-input{grid-area:2/1/auto/-1}
+  #wgslirpPage .wg-port-info{
+   grid-area:1/2;align-self:end;display:grid;place-items:center;inline-size:max(24px,1.5em);block-size:max(24px,1.5em);
+   margin:0 0 .15em .2em;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer
+  }
+  #wgslirpPage .wg-port-info span{
+   display:grid;place-items:center;inline-size:1.2em;block-size:1.2em;border:1px solid currentColor;
+   border-radius:50%;font:600 .75em/1 system-ui;opacity:.85
+  }
+  #wgslirpPage .wg-port-tooltip{
+   display:none;box-sizing:border-box;inline-size:17rem;max-inline-size:calc(100vw - 1.5rem);
+   padding:.65rem .75rem;border:1px solid #666;border-radius:.4rem;background:#242424;color:#eee;
+   font-size:.875em;line-height:1.5;box-shadow:0 .25rem .8rem #0006
+  }
+  #wgslirpPage .wg-port-tooltip:popover-open{display:block}
+  @supports (position-area:block-end span-all){
+   #wgslirpPage .wg-port-tooltip{
+    position-area:block-end span-all;position-try-fallbacks:flip-block;justify-self:anchor-center;margin:.35rem .5rem
+   }
+  }
+  #wgslirpPage .wg-endpoint-group .wg-fields:last-of-type .inputContainer{margin-bottom:0}
+  #wgslirpPage p.wg-endpoint-note{margin:.45rem 0 0}
+  #wgslirpPage .checkboxContainer{display:block;margin:.8rem 0 1rem}
+  #wgslirpPage .emby-checkbox-label{line-height:1.5}
+  #wgslirpPage .wg-https-option{margin:.4rem 0 0}
+  #wgslirpPage .wg-https-option .emby-checkbox-label{height:auto;min-height:1.83em;padding:0 0 0 2.35em;text-align:start}
+  #wgslirpPage .wg-https-option .checkboxOutline{top:0;left:0}
+  #wgslirpPage .wg-https-option .fieldDescription{margin:.2rem 0 0;padding:0}
+  #wgslirpPage .wg-confirmation{border-inline-start:3px solid rgba(220,157,63,.8);padding:.7rem 1rem;background:rgba(220,157,63,.06)}
+  #wgslirpPage #wgDownload{display:inline-block;text-decoration:none} #wgslirpPage #wgDownload[aria-disabled="true"]{opacity:.45;cursor:default}
+  #wgslirpPage .wg-notice{padding:.8rem 1rem;border-inline-start:3px solid rgba(80,160,200,.8);background:rgba(80,160,200,.08)}
+  #wgslirpPage #wgBusy{min-height:1.5em;margin:0} #wgslirpPage .wg-notice:empty{display:none} #wgslirpPage .wg-error{border-inline-start-color:rgba(220,85,85,.8);background:rgba(220,85,85,.08)}
+  #wgslirpPage .wg-details{margin-top:1rem;font-size:.9rem} #wgslirpPage summary{cursor:pointer;padding:.4rem 0} #wgslirpPage .wg-details p{margin:.5rem 0}
+  #wgslirpPage .wg-import{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;margin:1.4rem 0} #wgslirpPage .wg-import .inputContainer{flex:1 1 22rem;margin:0}
+  #wgslirpPage .wg-import button{margin:0} #wgslirpPage .wg-table-wrap{overflow-x:auto} #wgslirpPage table{width:100%;border-collapse:collapse;text-align:start;margin:1rem 0}
+  #wgslirpPage th{font-size:.85rem;opacity:.7;font-weight:500} #wgslirpPage th,#wgslirpPage td{padding:.9rem .6rem;border-bottom:1px solid rgba(128,128,128,.22);vertical-align:top;text-align:start}
+  #wgslirpPage td:first-child{width:40%;overflow-wrap:anywhere;white-space:pre-line} #wgslirpPage .wg-key{font-family:monospace;font-size:.9rem;line-height:1.6}
+  #wgslirpPage .wg-peer-actions{display:flex;flex-wrap:wrap;gap:.5rem} #wgslirpPage .wg-peer-actions button{margin:0;font-size:.9rem}
+  #wgslirpPage .wg-danger{background:rgba(205,75,75,.12);border:1px solid rgba(205,75,75,.5);box-shadow:none}
+  #wgslirpPage .wg-operations{line-height:1.6;padding-inline-start:1.2rem} #wgslirpPage .wg-operations li{margin:.5rem 0;overflow-wrap:anywhere}
+  #wgslirpPage .wg-service-url{font-family:monospace;overflow-wrap:anywhere} #wgslirpPage .wg-service-url:empty{display:none}
+  #wgslirpPage textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:16rem;padding:1rem;font: .9rem/1.6 monospace;color:inherit;background:rgba(128,128,128,.07);border:1px solid rgba(128,128,128,.35);border-radius:.35rem}
+  #wgslirpPage a:focus-visible,#wgslirpPage button:focus-visible,#wgslirpPage summary:focus-visible,#wgslirpPage textarea:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+  #wgslirpPage dialog{max-width:36rem;width:calc(100% - 2rem);max-height:85vh;overflow:auto;box-sizing:border-box;padding:1.5rem;border:1px solid #777;border-radius:.65rem;color:inherit;background:#181818} #wgslirpPage dialog::backdrop{background:rgba(0,0,0,.75)} #wgslirpPage #wgQrImage{display:block;max-width:100%;height:auto;margin:1rem auto;background:white} #wgslirpPage #wgQrImage[hidden]{display:none}
+  @media(max-width:700px){
+   #wgslirpPage .wg-content{padding:1rem .8rem 2rem;overflow-wrap:anywhere}
+   #wgslirpPage .wg-panel{padding:1rem}
+   #wgslirpPage .wg-form-grid,#wgslirpPage .wg-paired-groups{grid-template-columns:minmax(0,1fr);gap:1.3rem}
+   #wgslirpPage .wg-form-grid .inputLabel{white-space:normal}
+   #wgslirpPage .wg-state-grid{gap:.65rem;font-size:.9rem}
+  }
+  @media(max-width:500px){#wgslirpPage .wg-fields{grid-template-columns:minmax(0,1fr)} #wgslirpPage .wg-endpoint-group .wg-fields:last-of-type{row-gap:1.3rem} #wgslirpPage .wg-state-grid{grid-template-columns:1fr;gap:.85rem} #wgslirpPage .wg-state-grid div{display:flex;justify-content:space-between;gap:1rem} #wgslirpPage .wg-state-grid dt{margin:0} #wgslirpPage thead{display:none} #wgslirpPage tr{display:grid;padding:.5rem 0;border-bottom:1px solid rgba(128,128,128,.22)} #wgslirpPage td{border:0;padding:.45rem 0;width:auto!important} #wgslirpPage td:before{content:attr(data-label);display:block;font-family:inherit;font-size:.8rem;opacity:.65;margin-bottom:.25rem} #wgslirpPage .wg-actions>button{flex:1 1 auto;min-width:0;max-width:100%}}
+ </style>
+ <div data-role="content"><div class="content-primary wg-content">
+ <header><h1>JellyGuard</h1><p class="wg-muted">Private access to Jellyfin through WireGuard. Other internet traffic stays outside the tunnel.</p></header>
+ <p id="wgMessage" class="wg-notice" role="status" aria-live="polite"></p>
+ <p id="wgBusy" role="status" aria-live="polite" class="wg-muted"></p>
+ <fieldset id="wgControls" aria-label="JellyGuard controls">
+ <section class="wg-panel" aria-labelledby="wgRuntimeTitle">
+  <h2 id="wgRuntimeTitle">Connection overview</h2>
+  <dl class="wg-state-grid"><div><dt>Saved changes</dt><dd id="wgApplied">Loading…</dd></div><div><dt>Policy</dt><dd id="wgPolicy">—</dd></div><div><dt>Helper</dt><dd id="wgHelper">—</dd></div></dl>
+  <p id="wgError" class="wg-notice wg-error"></p>
+  <div class="wg-actions"><button id="wgRefresh" is="emby-button" class="raised" type="button"><span>Refresh status</span></button><button id="wgRetry" is="emby-button" class="raised" type="button"><span>Retry reconciliation</span></button><button id="wgTarget" is="emby-button" class="raised" type="button"><span>Test saved TCP destination</span></button></div>
+  <p id="wgDiagnostic" class="wg-muted"></p>
+  <details class="wg-details"><summary>Runtime details</summary><p id="wgRuntime">Loading…</p><p class="wg-muted">Handshake and traffic counters are observations, not a guarantee of current connectivity. Counters reset when the helper restarts.</p></details>
+ </section>
+ <section class="wg-panel" aria-labelledby="wgEndpointsTitle">
+  <h2 id="wgEndpointsTitle">Endpoint settings</h2><p class="wg-muted">Edits stay in this form until you apply them. Applying settings or changing enablement interrupts existing tunnels and connections.</p>
+  <form id="wgSettings">
+   <div class="wg-form-grid">
+    <div class="wg-paired-groups">
+     <div class="wg-paired-group wg-endpoint-group" role="group" aria-labelledby="wgPublicHeading">
+      <h3 id="wgPublicHeading" class="wg-group-heading">Public WireGuard endpoint</h3>
+      <div class="wg-fields wg-fields-with-help">
+       <div class="inputContainer wg-wide"><input id="wgPublicHost" is="emby-input" label="Public host" required maxlength="253" value="vpn.example.com" aria-describedby="wgPublicHelp"><div id="wgPublicHelp" class="fieldDescription">DNS name, <button id="wgDetectPublicIpv4" class="wg-inline-action" type="button" aria-label="Look up the Jellyfin server's public IPv4" title="Look up the Jellyfin server's public IPv4">IPv4</button> or IPv6 address clients connect to.<span id="wgPublicLookupStatus" role="status"></span></div></div>
+      </div>
+      <div class="wg-fields">
+       <div class="inputContainer"><input id="wgPublicPort" is="emby-input" label="Public UDP port" required type="number" min="1" max="65535" value="51820"></div>
+       <div class="inputContainer wg-port-field">
+        <input id="wgListenPort" is="emby-input" label="Helper UDP Port" required type="number" min="1" max="65535" value="51820" aria-describedby="wgListenPortTip">
+        <button type="button" class="wg-port-info" popovertarget="wgListenPortTip" aria-label="About Helper UDP Port"><span aria-hidden="true">i</span></button>
+        <div id="wgListenPortTip" class="wg-port-tooltip" popover="auto">The UDP port JellyGuard listens on. In Docker, this is the port inside the container. Your public UDP port can differ.</div>
+       </div>
+      </div>
+      <p class="wg-endpoint-note">Publish the fixed listener through your container or router. The public port may differ for NAT.</p>
+     </div>
+     <div class="wg-paired-group wg-endpoint-group" role="group" aria-labelledby="wgServiceHeading">
+      <h3 id="wgServiceHeading" class="wg-group-heading">Jellyfin service</h3>
+      <div class="wg-fields wg-fields-with-help">
+       <div class="inputContainer"><input id="wgVirtualAddress" is="emby-input" label="Virtual IPv4 address" required value="10.77.0.1"></div>
+       <div class="inputContainer"><input id="wgVirtualPort" is="emby-input" label="Virtual TCP port" required type="number" min="1" max="65535" value="8096"></div>
+      </div>
+      <div class="wg-fields">
+       <div class="inputContainer"><input id="wgHostAddress" is="emby-input" label="Host destination IPv4" required value="127.0.0.1"></div>
+       <div class="inputContainer wg-port-field">
+        <input id="wgHostPort" is="emby-input" label="Host destination port" required type="number" min="1" max="65535" value="8096" aria-describedby="wgHostPortTip">
+        <button type="button" class="wg-port-info" popovertarget="wgHostPortTip" aria-label="About Host destination port"><span aria-hidden="true">i</span></button>
+        <div id="wgHostPortTip" class="wg-port-tooltip" popover="auto">The TCP port Jellyfin listens on at the host destination address. The default HTTP port is 8096.</div>
+       </div>
+      </div>
+      <p class="wg-endpoint-note">Clients use the virtual address. The host destination must be reachable from the helper; inside a container, loopback selects that container.</p>
+     </div>
+    </div>
+    <div class="wg-paired-groups">
+     <div class="wg-paired-group wg-identity-group" role="group" aria-labelledby="wgClientDetailsHeading">
+      <h3 id="wgClientDetailsHeading" class="wg-group-heading">Client details</h3>
+      <div class="inputContainer"><input id="wgSubnet" is="emby-input" label="Client address pool (IPv4 CIDR)" required value="10.77.0.0/24" aria-describedby="wgSubnetHelp"><div id="wgSubnetHelp" class="fieldDescription">Revoked addresses stay reserved. The virtual service address cannot reuse a client assignment.</div></div>
+      <div class="wg-fields wg-fields-with-help">
+       <div class="inputContainer"><input id="wgMtu" is="emby-input" label="MTU" required type="number" min="576" max="9000" value="1380"></div>
+       <div class="inputContainer"><input id="wgKeepalive" is="emby-input" label="Keepalive seconds" required type="number" min="0" max="65535" value="25" aria-describedby="wgKeepaliveHelp"><div id="wgKeepaliveHelp" class="fieldDescription">Set to 0 to disable.</div></div>
+      </div>
+      <div class="checkboxContainer wg-https-option">
+       <label class="emby-checkbox-label"><input id="wgHttps" type="checkbox" is="emby-checkbox" aria-describedby="wgHttpsHelp"><span>Use HTTPS for the virtual Jellyfin URL</span></label>
+       <div id="wgHttpsHelp" class="fieldDescription">The destination must already provide TLS.</div>
+      </div>
+     </div>
+     <div class="wg-paired-group wg-identity-group" role="group" aria-labelledby="wgIdentityHeading">
+      <h3 id="wgIdentityHeading" class="wg-group-heading">Server identity</h3>
+      <p class="wg-muted">JellyGuard creates a WireGuard identity on the first apply. Import a key here to use an existing identity.</p>
+      <div class="wg-fields wg-fields-with-help">
+       <div class="inputContainer wg-wide"><input id="wgServerKey" is="emby-input" label="Server private key (optional)" type="password" autocomplete="new-password" minlength="44" maxlength="44" aria-describedby="wgServerKeyHelp"><div id="wgServerKeyHelp" class="fieldDescription">A replacement requires new client configurations. This field clears after submission and when you leave this page.</div></div>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="wg-confirmation"><div class="checkboxContainer"><label class="emby-checkbox-label"><input id="wgConfirm" type="checkbox" is="emby-checkbox"><span>I understand Apply and enable/disable interrupt active connections.</span></label></div></div>
+   <div class="wg-actions"><button is="emby-button" class="raised button-submit" type="submit"><span>Apply endpoint settings</span></button><button id="wgEnabled" is="emby-button" class="raised" type="button"><span id="wgEnabledLabel">Enable helper</span></button></div>
+  </form>
+ </section>
+ <section class="wg-panel" aria-labelledby="wgPeersTitle">
+  <h2 id="wgPeersTitle">Clients</h2><p class="wg-muted">Create a key pair in the client's WireGuard application, then import its public key here. Imported clients keep their private keys on the client. Or generate a one-time QR here and scan it before closing the window.</p>
+  <form id="wgImport" class="wg-import"><div class="inputContainer"><input id="wgPeerKey" is="emby-input" label="Client public key" required minlength="44" maxlength="44" autocomplete="off"></div><button is="emby-button" class="raised" type="submit"><span>Import client</span></button></form>
+  <div class="wg-actions"><button id="wgGenerateQr" is="emby-button" class="raised" type="button"><span>Generate client QR</span></button></div>
+  <p id="wgEmptyPeers" class="wg-muted">No clients yet. Import a public key to reserve an address.</p>
+  <div class="wg-table-wrap"><table id="wgPeerTable"><thead><tr><th>Client</th><th>Observed activity</th><th>Actions</th></tr></thead><tbody id="wgPeers"></tbody></table></div>
+  <details class="wg-details"><summary>Recent operations</summary><ul id="wgIntents" class="wg-operations"></ul></details>
+ </section>
+ <section class="wg-panel" aria-labelledby="wgTemplateTitle">
+  <h2 id="wgTemplateTitle">Client template</h2><p id="wgServiceUrl" class="wg-service-url"></p>
+  <p class="wg-muted">Export an active client after saved policy is applied. Replace <code>{{CLIENT_PRIVATE_KEY}}</code> locally with that client's matching private key before importing into WireGuard. Every download contains the placeholder; only the virtual service /32 uses the tunnel.</p>
+  <textarea id="wgTemplate" readonly rows="12" aria-label="Client configuration template" placeholder="Select Export template beside an active client."></textarea>
+  <div class="wg-actions"><a id="wgDownload" class="raised emby-button" download="jellyguard-client.conf" aria-disabled="true" tabindex="-1"><span>Download template</span></a></div>
+ </section>
+ <details class="wg-details">
+  <summary>Clean uninstall</summary>
+  <p>Stop JellyGuard and permanently delete its server settings, private keys and peer history. Jellyfin will remove the plugin and request a restart. Use My Plugins for a normal uninstall that keeps your data.</p>
+  <form id="wgCleanUninstall">
+   <div class="inputContainer"><input id="wgUninstallConfirmation" is="emby-input" label="Type JellyGuard to confirm" required pattern="JellyGuard" maxlength="10" autocomplete="off"></div>
+   <div class="wg-actions"><button is="emby-button" class="raised wg-danger" type="submit"><span>Delete data and uninstall JellyGuard</span></button></div>
+  </form>
+ </details>
+ </fieldset>
+ <dialog id="wgStartHelper" aria-labelledby="wgStartHelperTitle" aria-describedby="wgStartHelperDescription">
+  <h2 id="wgStartHelperTitle">Start the helper?</h2>
+  <p id="wgStartHelperDescription">Your endpoint settings are saved. Start the helper to accept WireGuard connections.</p>
+  <div class="wg-actions">
+   <button id="wgStartHelperNow" is="emby-button" class="raised button-submit" type="button"><span>Start helper</span></button>
+   <button id="wgKeepHelperDisabled" is="emby-button" class="raised" type="button" autofocus><span>Keep disabled</span></button>
+  </div>
+ </dialog>
+ <dialog id="wgQrSetup" aria-labelledby="wgQrSetupTitle" aria-describedby="wgQrSetupDescription">
+  <h2 id="wgQrSetupTitle">Generate client QR</h2>
+  <p id="wgQrSetupDescription">Your browser creates the client key. JellyGuard authorizes the public key.</p>
+  <div class="wg-actions">
+   <button id="wgQrCreate" is="emby-button" class="raised button-submit" type="button"><span>Generate and authorize client</span></button>
+   <button id="wgQrSetupClose" is="emby-button" class="raised" type="button"><span>Cancel</span></button>
+  </div>
+ </dialog>
+ <dialog id="wgQr" aria-labelledby="wgQrTitle" aria-describedby="wgQrWarning">
+  <h2 id="wgQrTitle">One-time WireGuard client QR</h2>
+  <p id="wgQrWarning" class="wg-notice wg-error"><strong>The QR includes the client private key. Scan it before closing. Closing this window clears the QR from this browser.</strong></p>
+  <p>The authorized client stays in the client list after closing.</p>
+  <p id="wgQrStatus" role="status" aria-live="polite"></p>
+  <img id="wgQrImage" alt="Private WireGuard client configuration QR code" hidden>
+  <p id="wgQrPeer" class="wg-service-url"></p>
+  <div class="wg-actions"><button id="wgQrClose" is="emby-button" class="raised" type="button"><span>Close</span></button></div>
+ </dialog>
+ </div></div>
+ <script>
+
+ (function () {
+  'use strict';
+  const page = document.getElementById('wgslirpPage');
+  const find = id => page.querySelector('#wg' + id);
+  let current, timer, busy = false, uninstallComplete = false, importRetry = null, visible = false, view = 0;
+  const staleView = Symbol("stale view");
+  const isCurrent = version => visible && version === view;
+  const revokeRetries = new Map();
+  let templateUrl = null, qrToolsPromise, qrEpoch = 0, qrSecret = null;
+  function clearQr() {
+   qrEpoch++; if (qrSecret) qrSecret.fill(0); qrSecret = null; find('QrImage').removeAttribute('src'); find('QrImage').hidden = true;
+   text('QrPeer', ''); text('QrStatus', '');
+  }
+  function closeQr() {
+   clearQr();
+   if (find('QrSetup').open) find('QrSetup').close();
+   if (find('Qr').open) find('Qr').close();
+  }
+  function qrTools() {
+   if (!qrToolsPromise) qrToolsPromise = import(ApiClient.getUrl('web/ConfigurationPage', { name: 'wgslirp-client-qr.js' })).then(module => module.default).catch(error => { qrToolsPromise = null; throw error; });
+   return qrToolsPromise;
+  }
+  function base64(bytes) { return btoa(String.fromCharCode(...bytes)); }
+  find('GenerateQr').addEventListener('click', () => {
+   if (!visible || busy) return;
+   closeQr();
+   find('QrSetup').showModal();
+  });
+  find('QrSetupClose').addEventListener('click', () => find('QrSetup').close());
+  find('QrClose').addEventListener('click', closeQr);
+  find('Qr').addEventListener('close', () => { if (!find('Qr').open) clearQr(); });
+  find('QrCreate').addEventListener('click', () => {
+   if (find('QrSetup').open) action(createQr);
+  });
+  async function createQr() {
+   find('QrSetup').close();
+   text('QrStatus', 'Generating and authorizing…');
+   find('Qr').showModal();
+   const version = view, epoch = ++qrEpoch;
+   const valid = () => isCurrent(version) && epoch === qrEpoch && find('Qr').open;
+   let pair, privateKey = null, configuration = null;
+   try {
+    const tools = await qrTools(); if (!valid()) return;
+    pair = tools.keyPair(); qrSecret = pair.secretKey;
+    const publicKey = base64(pair.publicKey); text('QrPeer', 'Client public key: ' + publicKey);
+    await request('Peers/Import', { operationId: operationId(), publicKey });
+    if (!valid()) return;
+    const exported = await request('Peers/Configuration', undefined, { publicKey });
+    if (!valid()) return;
+    privateKey = base64(pair.secretKey);
+    configuration = exported.template.replace('{{CLIENT_PRIVATE_KEY}}', privateKey);
+    find('QrImage').src = tools.qrDataUrl(configuration); find('QrImage').hidden = false;
+    text('QrStatus', 'Scan with the WireGuard application. Client address: ' + exported.address);
+    await refresh(false);
+   } catch (error) {
+    if (valid()) text('QrStatus', 'Setup could not be confirmed. A client may already be authorized. Close this window, refresh the client list and revoke that public key before trying again.');
+    throw error;
+   } finally {
+    if (pair) { pair.secretKey.fill(0); if (qrSecret === pair.secretKey) qrSecret = null; } pair = null; privateKey = null; configuration = null;
+   }
+  }
+  const fields = { PublicHost: 'publicHost', PublicPort: 'publicPort', ListenPort: 'listenPort', VirtualAddress: 'virtualAddress', VirtualPort: 'virtualPort', HostAddress: 'hostAddress', HostPort: 'hostPort', Subnet: 'clientSubnet', Mtu: 'mtu', Keepalive: 'keepaliveSeconds' };
+  const numeric = new Set(['PublicPort', 'ListenPort', 'VirtualPort', 'HostPort', 'Mtu', 'Keepalive']);
+  function text(id, value) { find(id).textContent = value; }
+  function updateDownload() {
+   const enabled = visible && !busy && templateUrl !== null;
+   const link = find('Download'); link.disabled = !enabled; link.setAttribute('aria-disabled', String(!enabled)); link.tabIndex = enabled ? 0 : -1;
+   if (enabled) link.href = templateUrl; else link.removeAttribute('href');
+  }
+  function clearTemplate() { if (templateUrl) URL.revokeObjectURL(templateUrl); templateUrl = null; find('Template').value = ''; text('ServiceUrl', ''); updateDownload(); }
+  function operationId() {
+   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+   // getRandomValues remains available on LAN HTTP origins. These are operation
+   // identifiers; one-time client QR keys use the bundled X25519 implementation.
+   const bytes = crypto.getRandomValues(new Uint8Array(16));
+   bytes[6] = (bytes[6] & 15) | 64;
+   bytes[8] = (bytes[8] & 63) | 128;
+   const hex = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+   return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+  }
+  async function failure(error, version) {
+   let message = 'The request failed. Refresh status before retrying; an interrupted operation may already be saved.';
+   try {
+    const detail = typeof error?.json === 'function' ? await error.json() : JSON.parse(error?.responseText);
+    if (typeof detail?.code === 'string' && typeof detail.message === 'string') message = detail.message;
+   } catch (_) { /* Empty, malformed and non-JSON failures never expose raw responses. */ }
+   if (isCurrent(version)) text('Message', message);
+  }
+  async function request(path, data, query) {
+   const version = view;
+   if (!isCurrent(version)) throw staleView;
+   // A lost mutation reply may still mean the saved policy changed.
+   if (data !== undefined && path !== 'Diagnostics/Target') clearTemplate();
+   try {
+    const result = await ApiClient.ajax({ url: ApiClient.getUrl('Wgslirp/' + path, query), type: data === undefined ? 'GET' : 'POST', dataType: 'json', contentType: 'application/json', data: data === undefined ? undefined : JSON.stringify(data) });
+    if (!isCurrent(version)) throw staleView;
+    return result;
+   } catch (error) {
+    if (!isCurrent(version)) throw staleView;
+    throw error;
+   }
+  }
+  async function action(operation, quiet = false) {
+   if (!visible || busy || uninstallComplete || find('StartHelper').open) return;
+   const version = view;
+   busy = true; updateDownload(); find('Controls').disabled = true; text('Busy', quiet ? 'Refreshing status…' : ''); if (!quiet) text('Message', 'Working…');
+   try { await operation(); } catch (error) { if (error !== staleView && isCurrent(version)) await failure(error, version); }
+   finally {
+    if (isCurrent(version)) {
+     if (!quiet && find('Message').textContent === 'Working…') text('Message', 'Status updated.');
+     busy = false; updateDownload(); find('Controls').disabled = uninstallComplete; text('Busy', '');
+    }
+   }
+  }
+  function button(label, handler) { const item = document.createElement('button'); item.type = 'button'; item.className = 'raised emby-button' + (label === 'Revoke' ? ' wg-danger' : ''); item.textContent = label; item.addEventListener('click', () => action(handler)); return item; }
+  async function refresh(fill) {
+   const version = view;
+   const state = await request('Status');
+   if (isCurrent(version)) renderStatus(state, fill);
+  }
+  function renderStatus(state, fill) {
+   if (current && (current.savedGeneration !== state.savedGeneration || current.serverPublicKey !== state.serverPublicKey)) clearTemplate();
+   current = state;
+   text('Runtime', 'Saved generation ' + state.savedGeneration + ' · ' + (state.enabled ? 'Enabled' : 'Disabled') + ' · Policy ' + state.policyState + ' · Applied generation ' + (state.appliedGeneration ?? 'not verified') + ' · Helper ' + state.helperState + (state.listenerPort ? ' · UDP ' + state.listenerPort : ''));
+   text('Error', state.error ? state.error.message : '');
+   text('EnabledLabel', state.enabled ? 'Disable helper' : 'Enable helper');
+   text('Policy', state.policyState); text('Helper', state.helperState);
+   text('Applied', !state.enabled ? 'Disabled' : state.policyState === 'applied' && state.appliedGeneration === state.savedGeneration ? 'Up to date' : 'Not yet applied');
+   find('EmptyPeers').hidden = state.peers.length !== 0; find('PeerTable').hidden = state.peers.length === 0;
+   if (fill && state.savedEndpoints) {
+    Object.keys(fields).forEach(id => { find(id).value = state.savedEndpoints[fields[id]]; });
+    find('Https').checked = state.savedEndpoints.useHttps;
+   }
+   find('ServerKey').placeholder = state.hasServerIdentity ? 'Leave blank to keep the saved key' : 'Leave blank to generate a key';
+   const body = find('Peers'); body.replaceChildren();
+   state.peers.forEach(peer => {
+    const row = document.createElement('tr'); const identity = document.createElement('td'); const observation = document.createElement('td'); const controls = document.createElement('td');
+    identity.textContent = peer.publicKey + '\n' + peer.address + (peer.revoked ? ' (revoked)' : ''); identity.className = 'wg-key';
+    identity.dataset.label = 'Client'; observation.dataset.label = 'Observed activity'; controls.dataset.label = 'Actions';
+    observation.textContent = peer.revoked ? 'Revoked' : peer.lastHandshakeUnixSec === null ? 'No verified handshake observation' : 'Handshake Unix sec ' + peer.lastHandshakeUnixSec;
+    if (peer.endpoint) observation.textContent += ' · ' + peer.endpoint;
+    if (peer.receivedBytes !== null) observation.textContent += ' · RX ' + peer.receivedBytes + ' B · TX ' + peer.sentBytes + ' B';
+    if (!peer.revoked) {
+     controls.className = 'wg-peer-actions';
+     controls.append(button('Export template', async () => { clearTemplate(); const document = await request('Peers/Configuration', undefined, { publicKey: peer.publicKey }); find('Template').value = document.template; text('ServiceUrl', document.serviceUrl); templateUrl = URL.createObjectURL(new Blob([document.template], { type: 'text/plain' })); updateDownload(); text('Message', 'Complete this template locally with the matching client private key.'); }));
+     controls.append(button('Revoke', async () => { const id = revokeRetries.get(peer.publicKey) || operationId(); revokeRetries.set(peer.publicKey, id); const result = await request('Peers/Revoke', { operationId: id, publicKey: peer.publicKey }); revokeRetries.delete(peer.publicKey); clearTemplate(); await refresh(false); text('Message', 'Revocation outcome: ' + result.outcome); }));
+    }
+    row.append(identity, observation, controls); body.append(row);
+   });
+   const intents = find('Intents'); intents.replaceChildren();
+   state.intents.slice(-20).reverse().forEach(intent => { const item = document.createElement('li'); item.textContent = intent.kind + ' ' + intent.address + ': ' + intent.outcome + (intent.error ? ' — ' + intent.error.message : ''); intents.append(item); });
+   if (!state.enabled || state.policyState !== 'applied') clearTemplate();
+  }
+  find('DetectPublicIpv4').addEventListener('click', () => action(async () => {
+   const version = view;
+   text('Message', ''); text('PublicLookupStatus', ' Looking up public IPv4…');
+   try {
+    const address = await request('Diagnostics/PublicIpv4');
+    if (!isCurrent(version)) return;
+    find('PublicHost').value = address;
+    text('PublicLookupStatus', ' Address filled. Apply settings to save.');
+   } catch (_) {
+    if (isCurrent(version)) text('PublicLookupStatus', ' Lookup failed. Enter the address manually.');
+   }
+  }));
+  find('Settings').addEventListener('submit', event => { event.preventDefault(); action(async () => {
+   const version = view;
+   const endpoints = { useHttps: find('Https').checked }; Object.keys(fields).forEach(id => { endpoints[fields[id]] = numeric.has(id) ? Number(find(id).value) : find(id).value; });
+   const key = find('ServerKey').value || null; find('ServerKey').value = '';
+   const saved = await request('Settings/Apply', { endpoints, serverPrivateKey: key, confirmRestart: find('Confirm').checked });
+   if (!isCurrent(version)) return;
+   renderStatus(saved, true);
+   text('Message', 'Settings saved. Current runtime and application state are shown above.');
+   if (!saved.enabled) find('StartHelper').showModal();
+  }); });
+  async function setEnabled(enabled, confirmRestart) {
+   const version = view;
+   await request('Enabled', { enabled, confirmRestart });
+   if (!isCurrent(version)) return;
+   await refresh(false);
+   if (isCurrent(version)) text('Message', 'Enablement saved. Check runtime status above.');
+  }
+  find('Enabled').addEventListener('click', () => action(async () => {
+   if (current) await setEnabled(!current.enabled, find('Confirm').checked);
+  }));
+  find('StartHelperNow').addEventListener('click', () => {
+   if (!find('StartHelper').open) return;
+   find('StartHelper').close();
+   action(() => setEnabled(true, true));
+  });
+  find('KeepHelperDisabled').addEventListener('click', () => find('StartHelper').close());
+  find('Import').addEventListener('submit', event => { event.preventDefault(); action(async () => {
+   const key = find('PeerKey').value; if (!importRetry || importRetry.publicKey !== key) importRetry = { operationId: operationId(), publicKey: key };
+   const result = await request('Peers/Import', importRetry); importRetry = null; find('PeerKey').value = ''; await refresh(false); text('Message', 'Import ' + result.address + ': ' + result.outcome);
+  }); });
+  find('CleanUninstall').addEventListener('submit', event => {
+   event.preventDefault();
+   action(async () => {
+    const confirmation = find('UninstallConfirmation').value;
+    if (confirmation !== 'JellyGuard') { text('Message', 'Type JellyGuard to confirm clean uninstall.'); return; }
+    closeQr(); find('ServerKey').value = ''; find('UninstallConfirmation').value = '';
+    await request('CleanUninstall', { confirmation });
+    uninstallComplete = true; current = null; clearInterval(timer); find('Controls').hidden = true;
+    text('Message', 'JellyGuard data deleted. Restart Jellyfin to finish uninstalling.');
+   });
+  });
+  find('Refresh').addEventListener('click', () => action(() => refresh(false)));
+  find('Retry').addEventListener('click', () => action(async () => { await request('Reconcile', {}); await refresh(false); text('Message', 'Reconciliation finished. Check policy state above.'); }));
+  find('Target').addEventListener('click', () => action(async () => { const result = await request('Diagnostics/Target', {}); text('Diagnostic', result.result.message); text('Message', result.reachable ? 'Destination reachable.' : 'Destination unreachable.'); }));
+  find('Download').addEventListener('click', event => { if (!visible || busy || !templateUrl) event.preventDefault(); });
+  function showPage() {
+   if (visible) return;
+   window.addEventListener('pagehide', hidePage); window.addEventListener('pageshow', restorePage);
+   clearInterval(timer); visible = true; view++; busy = false; find('Controls').disabled = false; text('Busy', '');
+   const version = view;
+   if (uninstallComplete) { find('Controls').disabled = true; return; }
+   action(() => refresh(true));
+   timer = setInterval(() => { if (isCurrent(version) && !busy && !find('QrSetup').open && !find('Qr').open) action(() => refresh(false), true); }, 10000);
+  }
+  function hidePage() {
+   clearInterval(timer); visible = false; view++; busy = false; find('Controls').disabled = false; text('Busy', ''); current = null;
+   find('ServerKey').value = ''; find('UninstallConfirmation').value = ''; text('PublicLookupStatus', ''); clearTemplate(); closeQr();
+   find('ListenPortTip').hidePopover?.(); find('HostPortTip').hidePopover?.();
+   if (find('StartHelper').open) find('StartHelper').close();
+  }
+  function restorePage(event) { if (event.persisted) showPage(); }
+  page.addEventListener('pageshow', showPage);
+  page.addEventListener('pagehide', () => {
+   hidePage();
+   window.removeEventListener('pagehide', hidePage); window.removeEventListener('pageshow', restorePage);
+  });
+ }());
+
+ </script>
+</div>
+</body></html>

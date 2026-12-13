@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0.1",
+  "tag": "v1.0.0.1",
+  "sourceCommit": "16c45e5952fe58778f7b6b40dd7d56121c367dd8",
+  "packageSha256": "8f4c88758fdfa110dc897170607f774384046c1c80a1f9f93ed23fd80d5e7a03",
+  "timestamp": "2026-12-12T20:30:51Z",
+  "repository": "https://github.com/irctrakz/jellyguard-releases",
+  "repositoryManifestUrl": "https://github.com/irctrakz/jellyguard-releases/releases/latest/download/manifest.json",
+  "artifactRun": 49022587006,
+  "artifactId": 16637660720,
+  "platforms": [
+    "linux-amd64",
+    "linux-arm64"
+  ],
+  "previousVersions": [
+    "1.0.0.0"
+  ]
+}

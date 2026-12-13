@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/Jellyfin.Plugin.Wgslirp/Jellyfin.Plugin.Wgslirp.csproj" />
+  <Project Path="src/Wgslirp.Protocol/Wgslirp.Protocol.csproj" />
+  <Project Path="src/Wgslirp.Runtime/Wgslirp.Runtime.csproj" />
+  <Project Path="tests/Wgslirp.Protocol.Checks/Wgslirp.Protocol.Checks.csproj" />
+  <Project Path="tests/Wgslirp.Admin.Checks/Wgslirp.Admin.Checks.csproj" />
+  <Project Path="tests/Wgslirp.Package.Checks/Wgslirp.Package.Checks.csproj" />
+</Solution>

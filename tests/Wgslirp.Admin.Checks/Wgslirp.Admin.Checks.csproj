@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Jellyfin.Plugin.Wgslirp/Jellyfin.Plugin.Wgslirp.csproj" />
+    <ProjectReference Include="../Wgslirp.Protocol.Checks/Wgslirp.Protocol.Checks.csproj" />
+    <PackageReference Include="Jellyfin.Controller" Version="[12.4.0]" />
+    <PackageReference Include="Jellyfin.Model" Version="[12.4.0]" />
+  </ItemGroup>
+</Project>

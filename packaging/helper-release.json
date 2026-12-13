@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/irctrakz/wgslirp",
+  "releaseTag": "helper-v0.1.0",
+  "binaryVersion": "v0.1.0",
+  "sourceCommit": "969a3c8621725e8a639f4236b873b0dd15859269",
+  "protocolMin": 1,
+  "protocolMax": 1,
+  "capabilities": [
+    "restricted_tcp",
+    "live_peers"
+  ],
+  "artifacts": [
+    {
+      "platform": "linux-amd64",
+      "archive": "wgslirp-helper-v0.1.0-linux-amd64.tar.gz",
+      "archiveSha256": "8f095ce7a7e5f10b5999f9b4e9bdc3e7a3d3ce83ecda6542d056721e539c76e2",
+      "binarySha256": "0bcf0ecd7b0fea564470740316889deff60848af219be47a3bf7c5a8df5aaa53"
+    },
+    {
+      "platform": "linux-arm64",
+      "archive": "wgslirp-helper-v0.1.0-linux-arm64.tar.gz",
+      "archiveSha256": "55a311cbd98637ab50afbe12bf1b22475702f211e9d0bcc70a8485f661576031",
+      "binarySha256": "79e90799b83f916af08e84139bec5f2b5d4d2b2310b86e0b5209f03da87823db"
+    },
+    {
+      "platform": "windows-amd64",
+      "releaseTag": "helper-windows-v0.1.0",
+      "archive": "wgslirp-helper-v0.1.0-windows-amd64.tar.gz",
+      "archiveSha256": "5dfa83b5b73bca8e6b53a949cfa089aadbcd5b90ff638085ff4ce32b125e55aa",
+      "binarySha256": "912ff14fe0e8efd533000d8e46ca21aa95692ae4884981be413326b255002ed9"
+    }
+  ]
+}

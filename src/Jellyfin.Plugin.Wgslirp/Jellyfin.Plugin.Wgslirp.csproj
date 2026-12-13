@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <EmbeddedResource Include="Configuration/dashboard.html" />
+    <EmbeddedResource Include="Configuration/client-qr.js" />
+    <PackageReference Include="Jellyfin.Controller" Version="[12.4.0]" ExcludeAssets="runtime" />
+    <PackageReference Include="Jellyfin.Model" Version="[12.4.0]" ExcludeAssets="runtime" />
+    <ProjectReference Include="../Wgslirp.Protocol/Wgslirp.Protocol.csproj" />
+    <ProjectReference Include="../Wgslirp.Runtime/Wgslirp.Runtime.csproj" />
+  </ItemGroup>
+</Project>
