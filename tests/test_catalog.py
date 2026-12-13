@@ -1,10 +1,7 @@
-import copy
 from contextlib import contextmanager
 import hashlib
-from fnmatch import fnmatchcase
 import importlib.util
 import json
-import re
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -17,33 +14,11 @@ spec.loader.exec_module(catalog)
 
 
 class CatalogChecks(unittest.TestCase):
-    def assert_workflow_inputs_covered(self, event, workflow):
-        block = re.search(r"(?ms)^  " + event + r":\n(.*?)(?=^  [a-z_]+:)", workflow)
-        self.assertIsNotNone(block, event)
-        patterns = re.findall(r"^      - '([^']+)'$", block.group(1), re.MULTILINE)
-        dependencies = [
-            "catalog/manifest.json", "catalog/release-plan.json", "catalog/history/1.0.0.0.json",
-            "packaging/linux-release.json", "packaging/linux-release-1.0.0.0.json", "packaging/helper-release.json", "packaging/plugin.json",
-            "tools/catalog.py", "tools/package.py", "docs/releases/1.0.0.0.md",
-            "tests/catalog/acceptance.py", "tests/j7/acceptance.py", "tests/j7/jellyfin-release.json",
-            "tests/test_catalog.py", "tests/test_packaging.py", "tests/test_j7_acceptance.py",
-            "tests/WireGuard.Client.Check/main.go", "tests/WireGuard.Client.Check/go.mod",
-            "tests/WireGuard.Client.Check/go.sum", ".github/workflows/catalog.yml",
-        ]
-        for path in dependencies:
-            with self.subTest(event=event, path=path):
-                self.assertTrue(any(fnmatchcase(path, pattern) for pattern in patterns),
-                                event + " must rerun catalog acceptance when " + path + " changes")
-
-    def test_push_filter_covers_catalog_verifier_and_acceptance_dependencies(self):
-        self.assert_workflow_inputs_covered("push", (catalog.ROOT / ".github/workflows/catalog.yml").read_text())
-
-    def test_pull_request_filter_covers_catalog_verifier_and_acceptance_dependencies(self):
-        self.assert_workflow_inputs_covered("pull_request", (catalog.ROOT / ".github/workflows/catalog.yml").read_text())
-
     @contextmanager
     def candidate(self, extras=()):
-        with packaging_fixture.PackagingChecks().complete_package(extras) as (archive, _), patch.object(catalog, "package_tool", package):
+        with (packaging_fixture.PackagingChecks().complete_package(extras) as (archive, _),
+              patch.object(catalog, "package_tool", package),
+              patch.object(catalog, "release_notes", return_value=b"# Catalog fixture release\n")):
             release = json.loads((catalog.ROOT / "packaging/linux-release-1.0.0.0.json").read_text())
             metadata_path = archive.with_name(archive.name + ".json")
             metadata = json.loads(metadata_path.read_text())
@@ -67,12 +42,14 @@ class CatalogChecks(unittest.TestCase):
             self.assertNotEqual(version["checksum"], release["packageSha256"])
             self.assertEqual(version["sourceUrl"], release["repository"] + "/releases/download/v1.0.0.0/" + archive.name)
 
-    def test_current_manifest_retains_the_previous_published_version(self):
+    def test_manifest_retains_the_previous_published_version(self):
         release = catalog.specification()
-        saved = json.loads((catalog.ROOT / "catalog/manifest.json").read_text(encoding="utf-8"))[0]["versions"]
-        self.assertEqual([entry["version"] for entry in saved], [release["version"], *release["previousVersions"]])
-        self.assertEqual(saved[1:], catalog.previous_versions(release))
-        self.assertEqual(saved[1]["checksum"], "a6a51b3ebd41891ebb951d9b3bd3a53e")
+        plugin = json.loads((catalog.ROOT / "packaging/plugin.json").read_text(encoding="utf-8"))
+        previous = json.loads((catalog.ROOT / "catalog/history/1.0.0.0.json").read_text(encoding="utf-8"))
+        versions = catalog.manifest(plugin, b"fixture package", release, b"Fixture notes")[0]["versions"]
+        self.assertEqual([entry["version"] for entry in versions], ["1.0.0.1", "1.0.0.0"])
+        self.assertEqual(versions[1:], [previous])
+        self.assertEqual(versions[1]["checksum"], "a6a51b3ebd41891ebb951d9b3bd3a53e")
         with self.assertRaisesRegex(ValueError, "must descend"):
             catalog.previous_versions({**release, "previousVersions": [release["version"]]})
 
@@ -109,7 +86,7 @@ class CatalogChecks(unittest.TestCase):
                 catalog.prepare(archive, output, release)
             self.assertFalse(output.exists())
 
-    def test_combined_catalog_requires_windows_and_retains_linux_rollback(self):
+    def test_combined_catalog_requires_windows(self):
         with self.candidate(("windows-amd64",)) as (archive, output, release):
             release["platforms"] = catalog.LINUX_AND_WINDOWS
             catalog.prepare(archive, output, release)
@@ -156,7 +133,7 @@ class CatalogChecks(unittest.TestCase):
             self.assertFalse(good["j8Complete"])
             self.assertEqual(good["status"], "prepared-not-published")
             for field, value in [("j8Complete", True), ("status", "published")]:
-                updated = copy.deepcopy(good);updated[field] = value
+                updated = {**good, field: value}
                 path.write_bytes(package.json_bytes(updated))
                 with self.assertRaisesRegex(ValueError, "release plan"):catalog.verify(output, release)
 

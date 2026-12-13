@@ -467,13 +467,14 @@ internal static class RuntimeChecks
             await File.WriteAllTextAsync(candidate, "mismatched binary");
             var development = await HelperDiscovery.ResolveAsync(directory, candidate);
             Check(development.Path == candidate && development.Version is null, "explicit development override");
+            bool hasPublishedPin = OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
             try
             {
                 await HelperDiscovery.ResolveAsync(directory);
                 throw new InvalidOperationException("Unpinned binary accepted.");
             }
             catch (HelperProtocolException error) when (
-                error.Code == (OperatingSystem.IsLinux() ? "helper_checksum_mismatch" : "unsupported_platform")) { }
+                error.Code == (hasPublishedPin ? "helper_checksum_mismatch" : "unsupported_platform")) { }
             File.Delete(candidate);
             try
             {
@@ -481,7 +482,7 @@ internal static class RuntimeChecks
                 throw new InvalidOperationException("Missing binary accepted.");
             }
             catch (HelperProtocolException error) when (
-                error.Code == (OperatingSystem.IsLinux() ? "helper_missing" : "unsupported_platform")) { }
+                error.Code == (hasPublishedPin ? "helper_missing" : "unsupported_platform")) { }
         }
         finally
         {
